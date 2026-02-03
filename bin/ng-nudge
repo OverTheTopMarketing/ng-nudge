@@ -30,7 +30,7 @@
  *   1   One or more violations detected
  */
 
-import { Config } from '../lib/config.js';
+import { Config } from '../lib/config/index.js';
 import { Codebase } from '../lib/codebase.js';
 import { ConsoleOutput } from '../lib/console-output.js';
 import { VerificationTask } from '../lib/verification-task.js';
@@ -61,7 +61,7 @@ const verbosity = args.includes('-s') || args.includes('--silent') ? 'silent'
 const showWarnings = warningsMode !== 'none';
 const failOnWarnings = warningsMode === 'error';
 
-const config = await Config.load();
+const config = await Config.from();
 const codebase = new Codebase(config);
 const output = new ConsoleOutput({ showWarnings, verbosity });
 const task = new VerificationTask(codebase, output, { failOnWarnings });

@@ -8,7 +8,8 @@
     "ng-nudge": "./bin/ng-nudge"
   },
   "scripts": {
-    "start": "node bin/ng-nudge"
+    "start": "node bin/ng-nudge",
+    "typecheck": "tsc -p jsconfig.json --noEmit"
   },
   "dependencies": {
     "glob": "^11.0.0",
@@ -24,5 +25,9 @@
     "stub",
     "testing"
   ],
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3"
+  }
 }
