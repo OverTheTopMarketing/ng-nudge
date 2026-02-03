@@ -2,14 +2,46 @@
 
 ## Code Style
 
-### JavaScript
+### JavaScript + TypeScript Declarations
 
 - Use native ES modules (`"type": "module"` in package.json)
 - Use `.js` extension for library files
-- Use JSDoc for type annotations instead of TypeScript
+- Use `.d.ts` sidecar files for type declarations (adjacent to `.js` files)
 - Use private class fields (`#field`) for encapsulation
 - Use getters for query-only properties (no side effects, no arguments)
 - Use methods for operations with side effects or arguments
+
+### Type System
+
+Each `.js` file has a corresponding `.d.ts` sidecar file:
+
+```
+lib/
+├── codebase.js
+├── codebase.d.ts      ← Types for codebase.js
+├── violation.js
+├── violation.d.ts     ← Types for violation.js
+└── rule/
+    ├── types.d.ts     ← Shared Rule interface
+    ├── spec-exists.rule.js
+    └── spec-exists.rule.d.ts
+```
+
+**Shared interfaces** live in `types.d.ts`:
+- `lib/rule/types.d.ts` — `Rule` interface
+- `lib/policy/types.d.ts` — `Policy` interface
+- `lib/config/registry/types.d.ts` — `Registry`, `MapRegistry`, `CollectionRegistry`
+
+**Concrete classes** use `implements Interface {}`:
+
+```typescript
+// lib/rule/spec-exists.rule.d.ts
+import { Rule } from './types';
+
+export declare class SpecExists implements Rule {}
+```
+
+Run `npm run typecheck` to verify types.
 
 ### Naming
 
@@ -22,18 +54,18 @@
 
 ng-nudge uses a policy/rule pattern:
 
-**Codebase** finds all components in the target project.
+**Codebase** finds all artifacts in the target project.
 
 **Policies** decide when rules apply. A policy has:
-- `applies(component)` — returns true if this policy applies
-- `rules(component)` — returns rule instances to evaluate
-- `violations(component)` — returns all violations from applicable rules
+- `applies(artifact)` — returns true if this policy applies
+- `rules(artifact)` — returns rule instances to evaluate
+- `violations(artifact)` — returns all violations from applicable rules
 
 **Rules** check specific conditions. A rule has:
 - `get violations` — getter that returns an array of Violations
 
 **Violations** are value objects with:
-- `componentName` — the component that failed
+- `componentName` — the artifact that failed
 - `message` — what went wrong
 - `severity` — Error or Warning
 
@@ -45,22 +77,30 @@ ng-nudge uses a policy/rule pattern:
 import { Violation } from '../violation.js';
 
 export class MyRule {
-  #component;
+  #artifact;
 
-  constructor(component) {
-    this.#component = component;
+  constructor(artifact) {
+    this.#artifact = artifact;
   }
 
   get violations() {
     if (somethingWrong) {
-      return [new Violation(this.#component.name, 'what went wrong')];
+      return [new Violation(this.#artifact.name, 'what went wrong')];
     }
     return [];
   }
 }
 ```
 
-2. Add the rule to a policy in `lib/policy/`.
+2. Create `lib/rule/my-rule.rule.d.ts`:
+
+```typescript
+import { Rule } from './types';
+
+export declare class MyRule implements Rule {}
+```
+
+3. Add the rule to a policy in `lib/policy/`.
 
 ### Adding a new policy
 
@@ -70,22 +110,30 @@ export class MyRule {
 import { MyRule } from '../rule/my-rule.rule.js';
 
 export class MyCondition {
-  applies(component) {
-    return component.someCondition;
+  applies(artifact) {
+    return artifact.someCondition;
   }
 
-  rules(component) {
-    return [new MyRule(component)];
+  rules(artifact) {
+    return [new MyRule(artifact)];
   }
 
-  violations(component) {
-    if (!this.applies(component)) return [];
-    return this.rules(component).flatMap(r => r.violations);
+  violations(artifact) {
+    if (!this.applies(artifact)) return [];
+    return this.rules(artifact).flatMap(r => r.violations);
   }
 }
 ```
 
-2. Register it in `lib/codebase.js`.
+2. Create `lib/policy/my-condition.policy.d.ts`:
+
+```typescript
+import { Policy } from './types';
+
+export declare class MyCondition implements Policy {}
+```
+
+3. Register it in `lib/codebase.js`.
 
 ## Testing
 
