@@ -10,13 +10,18 @@
  *   best practices and coding standards. It checks relationships between
  *   files that ESLint cannot verify.
  *
+ * CONFIGURATION
+ *   Create .config/ng-nudge/rc.json to configure artifact types, rules,
+ *   and policies. Custom extensions go in .config/ng-nudge/artifacts/,
+ *   .config/ng-nudge/rules/, and .config/ng-nudge/policies/.
+ *
  * OPTIONS
  *   --warnings=MODE   Set warning behavior:
  *                       all    - show all warnings (default)
  *                       none   - suppress warnings
  *                       error  - treat warnings as errors
  *
- *   -q, --quiet       Only report failures (no passing components, no summary)
+ *   -q, --quiet       Only report failures (no passing artifacts, no summary)
  *   -s, --silent      No output, only exit code
  *   -h, --help        Show this help message
  *
@@ -25,6 +30,7 @@
  *   1   One or more violations detected
  */
 
+import { Config } from '../lib/config.js';
 import { Codebase } from '../lib/codebase.js';
 import { ConsoleOutput } from '../lib/console-output.js';
 import { VerificationTask } from '../lib/verification-task.js';
@@ -55,7 +61,8 @@ const verbosity = args.includes('-s') || args.includes('--silent') ? 'silent'
 const showWarnings = warningsMode !== 'none';
 const failOnWarnings = warningsMode === 'error';
 
-const codebase = new Codebase();
+const config = await Config.load();
+const codebase = new Codebase(config);
 const output = new ConsoleOutput({ showWarnings, verbosity });
 const task = new VerificationTask(codebase, output, { failOnWarnings });
 
