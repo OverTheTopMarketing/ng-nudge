@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+/**
+ * ng-nudge - A Custom Linter to Nudge Your Angular App Toward Quality
+ *
+ * USAGE
+ *   npx ng-nudge [OPTIONS]
+ *
+ * DESCRIPTION
+ *   ng-nudge is a custom linter for Angular applications that enforces
+ *   best practices and coding standards. It checks relationships between
+ *   files that ESLint cannot verify.
+ *
+ * OPTIONS
+ *   --warnings=MODE   Set warning behavior:
+ *                       all    - show all warnings (default)
+ *                       none   - suppress warnings
+ *                       error  - treat warnings as errors
+ *
+ *   -q, --quiet       Only report failures (no passing components, no summary)
+ *   -s, --silent      No output, only exit code
+ *   -h, --help        Show this help message
+ *
+ * EXIT CODES
+ *   0   All checks passed
+ *   1   One or more violations detected
+ */
+
+import { Codebase } from '../lib/codebase.js';
+import { ConsoleOutput } from '../lib/console-output.js';
+import { VerificationTask } from '../lib/verification-task.js';
+
+const args = process.argv.slice(2);
+
+if (args.includes('-h') || args.includes('--help')) {
+  const fs = await import('fs');
+  const content = fs.readFileSync(new URL(import.meta.url), 'utf8');
+  const helpMatch = content.match(/\/\*\*[\s\S]*?\*\//);
+  if (helpMatch) {
+    const help = helpMatch[0]
+      .replace(/^\/\*\*\s*\n/, '')
+      .replace(/\s*\*\/$/, '')
+      .replace(/^ \* ?/gm, '');
+    console.log(help);
+  }
+  process.exit(0);
+}
+
+const warningsArg = args.find(a => a.startsWith('--warnings='));
+const warningsMode = warningsArg?.split('=')[1] ?? 'all';
+
+const verbosity = args.includes('-s') || args.includes('--silent') ? 'silent'
+  : args.includes('-q') || args.includes('--quiet') ? 'quiet'
+  : 'normal';
+
+const showWarnings = warningsMode !== 'none';
+const failOnWarnings = warningsMode === 'error';
+
+const codebase = new Codebase();
+const output = new ConsoleOutput({ showWarnings, verbosity });
+const task = new VerificationTask(codebase, output, { failOnWarnings });
+
+await task.run();
+process.exit(task.exitCode);

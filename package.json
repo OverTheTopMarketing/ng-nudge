@@ -1,0 +1,28 @@
+{
+  "name": "ng-nudge",
+  "version": "0.1.0",
+  "description": "A linter for Angular applications that checks relationships between files",
+  "type": "module",
+  "main": "./lib/codebase.js",
+  "bin": {
+    "ng-nudge": "./bin/ng-nudge"
+  },
+  "scripts": {
+    "start": "node bin/ng-nudge"
+  },
+  "dependencies": {
+    "glob": "^11.0.0",
+    "ts-morph": "^24.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "angular",
+    "lint",
+    "component",
+    "stub",
+    "testing"
+  ],
+  "license": "UNLICENSED"
+}
