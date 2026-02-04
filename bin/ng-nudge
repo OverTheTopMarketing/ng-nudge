@@ -15,6 +15,12 @@
  *   and policies. Custom extensions go in .config/ng-nudge/artifacts/,
  *   .config/ng-nudge/rules/, and .config/ng-nudge/policies/.
  *
+ *   In rc.json, you can set default options:
+ *     "options": {
+ *       "warnings": "all",      // all | none | error
+ *       "verbosity": "normal"   // normal | quiet | silent
+ *     }
+ *
  * OPTIONS
  *   --warnings=MODE   Set warning behavior:
  *                       all    - show all warnings (default)
@@ -34,6 +40,7 @@ import { Config } from '../lib/config/index.js';
 import { Codebase } from '../lib/codebase.js';
 import { ConsoleOutput } from '../lib/console-output.js';
 import { VerificationTask } from '../lib/verification-task.js';
+import { RcFile } from '../lib/config/rc-file.js';
 
 const args = process.argv.slice(2);
 
@@ -51,12 +58,15 @@ if (args.includes('-h') || args.includes('--help')) {
   process.exit(0);
 }
 
+const rcFile = RcFile.from();
+const rcOptions = rcFile.options;
+
 const warningsArg = args.find(a => a.startsWith('--warnings='));
-const warningsMode = warningsArg?.split('=')[1] ?? 'all';
+const warningsMode = warningsArg?.split('=')[1] ?? rcOptions.warnings ?? 'all';
 
 const verbosity = args.includes('-s') || args.includes('--silent') ? 'silent'
   : args.includes('-q') || args.includes('--quiet') ? 'quiet'
-  : 'normal';
+  : rcOptions.verbosity ?? 'normal';
 
 const showWarnings = warningsMode !== 'none';
 const failOnWarnings = warningsMode === 'error';

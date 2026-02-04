@@ -1,22 +1,9 @@
-/**
- * Shape of rc.json data.
- */
-export interface RcData {
-  srcDir?: string;
-  tsConfig?: string;
-  artifacts?: Record<string, RcArtifactData>;
-  rules?: Record<string, RcRuleData>;
-}
+import { NgNudgeConfiguration } from './rc-schema';
 
-export interface RcArtifactData {
-  pattern?: string;
-  expects?: string[];
-}
-
-export interface RcRuleData {
-  enabled?: boolean;
-  severity?: 'error' | 'warning';
-}
+export type RcData = NgNudgeConfiguration;
+export type RcArtifactData = NonNullable<NgNudgeConfiguration['artifacts']>[string];
+export type RcRuleData = NonNullable<NgNudgeConfiguration['rules']>[string];
+export type RcOptions = NonNullable<NgNudgeConfiguration['options']>;
 
 export declare class RcFile {
   constructor(data: RcData, cwd: string);
@@ -28,4 +15,5 @@ export declare class RcFile {
   get configDir(): string;
   get artifacts(): Record<string, RcArtifactData>;
   get rules(): Record<string, RcRuleData>;
+  get options(): RcOptions;
 }

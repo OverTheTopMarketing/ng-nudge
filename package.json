@@ -1,15 +1,25 @@
 {
-  "name": "ng-nudge",
-  "version": "0.1.0",
+  "name": "@overthetopmarketing/ng-nudge",
+  "version": "0.2.0",
   "description": "A linter for Angular applications that checks relationships between files",
   "type": "module",
   "main": "./lib/codebase.js",
   "bin": {
     "ng-nudge": "./bin/ng-nudge"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OverTheTopMarketing/ng-nudge.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "scripts": {
     "start": "node bin/ng-nudge",
-    "typecheck": "tsc -p jsconfig.json --noEmit"
+    "typecheck": "tsc -p jsconfig.json --noEmit",
+    "generate-types": "json2ts rc.schema.json -o lib/config/rc-schema.d.ts",
+    "precommit": "npm run generate-types && npm run typecheck",
+    "prepare": "husky"
   },
   "dependencies": {
     "glob": "^11.0.0",
@@ -28,6 +38,8 @@
   "license": "UNLICENSED",
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "husky": "^9.1.7",
+    "json-schema-to-typescript": "^15.0.4",
     "typescript": "^5.9.3"
   }
 }

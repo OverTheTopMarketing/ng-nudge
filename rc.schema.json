@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/OverTheTopMarketing/ng-nudge/rc.schema.json",
+  "title": "ng-nudge Configuration",
+  "description": "Configuration file for ng-nudge linter",
+  "type": "object",
+  "properties": {
+    "srcDir": {
+      "type": "string",
+      "description": "Source directory to scan (default: 'src')"
+    },
+    "tsConfig": {
+      "type": "string",
+      "description": "Path to tsconfig.json (default: 'tsconfig.json')"
+    },
+    "artifacts": {
+      "type": "object",
+      "description": "Custom artifact type definitions",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "description": "Glob pattern for matching files"
+          },
+          "expects": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Expected companion file types"
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "description": "Rule configuration",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": true,
+            "description": "Enable or disable this rule"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["error", "warning"],
+            "default": "error",
+            "description": "Severity level for violations"
+          }
+        }
+      }
+    },
+    "options": {
+      "type": "object",
+      "description": "CLI default options",
+      "properties": {
+        "warnings": {
+          "type": "string",
+          "enum": ["all", "none", "error"],
+          "default": "all",
+          "description": "Warning display mode"
+        },
+        "verbosity": {
+          "type": "string",
+          "enum": ["normal", "quiet", "silent"],
+          "default": "normal",
+          "description": "Output verbosity level"
+        }
+      }
+    }
+  }
+}
