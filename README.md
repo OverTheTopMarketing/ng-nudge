@@ -108,7 +108,7 @@ export class MyRule {
 
   get violations() {
     if (somethingWrong) {
-      return [new Violation(this.#component.name, 'description of problem')];
+      return [new Violation(this.#component, 'description of problem')];
     }
     return [];
   }

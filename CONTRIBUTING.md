@@ -67,7 +67,7 @@ Some policies operate on the codebase as a whole rather than on individual artif
 - `get violations` — getter that returns an array of Violations
 
 **Violations** are value objects with:
-- `componentName` — the artifact that failed
+- `subject` — the artifact (or other `ViolationSubject`) that failed
 - `message` — what went wrong
 - `severity` — Error or Warning
 
@@ -87,7 +87,7 @@ export class MyRule {
 
   get violations() {
     if (somethingWrong) {
-      return [new Violation(this.#artifact.name, 'what went wrong')];
+      return [new Violation(this.#artifact, 'what went wrong')];
     }
     return [];
   }

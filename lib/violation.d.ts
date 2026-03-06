@@ -1,15 +1,20 @@
 import { Severity, ErrorSeverity, WarningSeverity } from './severity.js';
 import { Rule } from './rule/types';
 
+export interface ViolationSubject {
+  readonly name: string;
+  readonly basePath: string;
+}
+
 export declare class Violation {
   constructor(
-    componentName: string,
+    subject: ViolationSubject,
     message: string,
     severity?: ErrorSeverity | WarningSeverity,
     rule?: Rule
   );
 
-  get componentName(): string;
+  get subject(): ViolationSubject;
   get message(): string;
   get severity(): ErrorSeverity | WarningSeverity;
   get rule(): Rule | undefined;
