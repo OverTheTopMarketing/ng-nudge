@@ -53,12 +53,13 @@ Or add to your `package.json` scripts:
 | `--warnings=error` | Treat warnings as errors |
 | `-q, --quiet` | Only report failures |
 | `-s, --silent` | No output, only exit code |
+| `-d, --update-debt` | Snapshot current violations into `debt.tsv` |
 | `-h, --help` | Show help message |
 
 ### Exit codes
 
 - `0` — All checks passed
-- `1` — One or more violations detected
+- `1` — Violations detected, or stale debt entries exist
 
 ## How it works
 
@@ -79,6 +80,7 @@ It uses a policy/rule architecture:
 | `HasInterface` | Components with interface files must have stubs |
 | `HasStub` | Stubs must have interfaces and match their components |
 | `HasStyles` | Components with styles should prefer `.css` over `.scss` |
+| `HasDebt` | Violations recorded in `debt.tsv` must be resolved or documented |
 
 ### Built-in rules
 
@@ -88,6 +90,7 @@ It uses a policy/rule architecture:
 | `InterfaceExists` | Error | Interface file must exist |
 | `StubMatchesComponent` | Error | Stub must have all component inputs/outputs |
 | `PreferCssOverScss` | Warning | Use `.css` instead of `.scss` |
+| `HasDebtRule` | Error | Each debt entry is a tracked violation |
 
 ## Adding custom rules
 
@@ -113,3 +116,32 @@ export class MyRule {
 ```
 
 Then add it to a policy in `policy/`.
+
+## Debt tracking
+
+ng-nudge can track known violations so you can enforce stricter rules for new code while tolerating existing debt at a lower severity.
+
+Run `npx ng-nudge --update-debt` to snapshot current violations into `.config/ng-nudge/debt.tsv`. On subsequent runs, ng-nudge skips violations present in the debt file and only reports new ones.
+
+When a violation is fixed, ng-nudge logs `★ Debt paid off` and exits with code 1, prompting you to re-run `--update-debt` to remove the stale entry.
+
+The debt file is a TSV with three columns: `Rule`, `Artifact`, and `Comment`. The first two are populated automatically. The `Comment` column is for you — add a short note explaining why the violation is being tolerated (e.g., `legacy component, refactor planned`).
+
+The `withComment` rule option controls how commented entries affect severity. Set it in `rc.json`:
+
+```json
+{
+  "rules": {
+    "has-debt": {
+      "withComment": "warning"
+    }
+  }
+}
+```
+
+This caps commented debt entries at warning severity, so uncommented entries remain errors while documented ones become warnings. Accepted values:
+
+- `true` — cap at warning
+- `"none"` — suppress commented entries entirely
+- `"warning"` or `"error"` — set the ceiling explicitly
+- `{ "maxSeverity": "warning", "matching": "regex" }` — apply the cap only to comments matching the pattern

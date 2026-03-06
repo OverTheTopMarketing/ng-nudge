@@ -1,14 +1,19 @@
 import { Codebase } from './codebase';
 import { ConsoleOutput } from './console-output';
-import { Violation } from './violation';
+import { DebtFile } from './config/debt-file';
 
 export interface VerificationTaskOptions {
   failOnWarnings?: boolean;
+  debtFile?: DebtFile;
+}
+
+export interface RunOptions {
+  updateDebt?: boolean;
 }
 
 export declare class VerificationTask {
   constructor(codebase: Codebase, output: ConsoleOutput, options?: VerificationTaskOptions);
 
-  run(): Promise<void>;
+  run(options?: RunOptions): Promise<void>;
   get exitCode(): number;
 }

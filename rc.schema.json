@@ -47,6 +47,21 @@
             "enum": ["error", "warning"],
             "default": "error",
             "description": "Severity level for violations"
+          },
+          "withComment": {
+            "description": "Max severity ceiling for debt entries with a comment",
+            "oneOf": [
+              { "type": "boolean" },
+              { "type": "string", "enum": ["none", "warning", "error"] },
+              {
+                "type": "object",
+                "properties": {
+                  "maxSeverity": { "type": "string", "enum": ["none", "warning", "error"] },
+                  "matching": { "type": "string", "description": "Regex pattern to match comments" }
+                },
+                "required": ["maxSeverity"]
+              }
+            ]
           }
         }
       }

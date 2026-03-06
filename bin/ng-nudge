@@ -29,6 +29,7 @@
  *
  *   -q, --quiet       Only report failures (no passing artifacts, no summary)
  *   -s, --silent      No output, only exit code
+ *   -d, --update-debt Run all checks, then update debt.tsv with current violations
  *   -h, --help        Show this help message
  *
  * EXIT CODES
@@ -41,6 +42,7 @@ import { Codebase } from '../lib/codebase.js';
 import { ConsoleOutput } from '../lib/console-output.js';
 import { VerificationTask } from '../lib/verification-task.js';
 import { RcFile } from '../lib/config/rc-file.js';
+import { DebtFile } from '../lib/config/debt-file.js';
 
 const args = process.argv.slice(2);
 
@@ -70,11 +72,18 @@ const verbosity = args.includes('-s') || args.includes('--silent') ? 'silent'
 
 const showWarnings = warningsMode !== 'none';
 const failOnWarnings = warningsMode === 'error';
+const updateDebt = args.includes('-d') || args.includes('--update-debt');
 
-const config = await Config.from();
-const codebase = new Codebase(config);
-const output = new ConsoleOutput({ showWarnings, verbosity });
-const task = new VerificationTask(codebase, output, { failOnWarnings });
+try {
+  const config = await Config.from();
+  const debtFile = DebtFile.from(rcFile.configDir);
+  const codebase = new Codebase(config);
+  const output = new ConsoleOutput({ showWarnings, verbosity });
+  const task = new VerificationTask(codebase, output, { failOnWarnings, debtFile });
 
-await task.run();
-process.exit(task.exitCode);
+  await task.run({ updateDebt });
+  process.exit(task.exitCode);
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}

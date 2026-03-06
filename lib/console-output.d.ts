@@ -10,5 +10,8 @@ export declare class ConsoleOutput {
 
   add(violation: Violation): void;
   pass(artifactName: string): void;
+  payoff(artifactName: string, ruleName: string): void;
+  debtInstruction(): void;
+  debtUpdated(path: string, count: number): void;
   finish(): void;
 }

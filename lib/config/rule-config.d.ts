@@ -1,6 +1,12 @@
+export interface WithCommentConfig {
+  maxSeverity: 'warning' | 'error';
+  matching?: string;
+}
+
 export interface RuleConfigOptions {
   enabled?: boolean;
   severity?: 'error' | 'warning';
+  withComment?: boolean | string | WithCommentConfig;
 }
 
 export declare class RuleConfig {
@@ -11,4 +17,5 @@ export declare class RuleConfig {
 
   get enabled(): boolean;
   get severity(): 'error' | 'warning';
+  get withComment(): boolean | string | WithCommentConfig | undefined;
 }

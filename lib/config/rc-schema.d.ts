@@ -46,6 +46,20 @@ export interface NgNudgeConfiguration {
        * Severity level for violations
        */
       severity?: "error" | "warning";
+      /**
+       * Max severity ceiling for debt entries with a comment
+       */
+      withComment?:
+        | boolean
+        | ("none" | "warning" | "error")
+        | {
+            maxSeverity: "none" | "warning" | "error";
+            /**
+             * Regex pattern to match comments
+             */
+            matching?: string;
+            [k: string]: unknown;
+          };
       [k: string]: unknown;
     };
   };

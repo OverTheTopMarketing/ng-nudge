@@ -29,7 +29,7 @@ lib/
 
 **Shared interfaces** live in `types.d.ts`:
 - `lib/rule/types.d.ts` — `Rule` interface
-- `lib/policy/types.d.ts` — `Policy` interface
+- `lib/policy/types.d.ts` — `Policy<T>` interface (defaults to `Artifact`)
 - `lib/config/registry/types.d.ts` — `Registry`, `MapRegistry`, `CollectionRegistry`
 
 **Concrete classes** use `implements Interface {}`:
@@ -56,10 +56,12 @@ ng-nudge uses a policy/rule pattern:
 
 **Codebase** finds all artifacts in the target project.
 
-**Policies** decide when rules apply. A policy has:
-- `applies(artifact)` — returns true if this policy applies
-- `rules(artifact)` — returns rule instances to evaluate
-- `violations(artifact)` — returns all violations from applicable rules
+**Policies** decide when rules apply. The `Policy<T>` interface accepts a type parameter for its subject. Most policies use the default (`Policy<Artifact>`):
+- `applies(subject)` — returns true if this policy applies
+- `rules(subject)` — returns rule instances to evaluate
+- `violations(subject)` — returns all violations from applicable rules
+
+Some policies operate on the codebase as a whole rather than on individual artifacts. These implement `Policy<Codebase>` (e.g., `HasDebt`).
 
 **Rules** check specific conditions. A rule has:
 - `get violations` — getter that returns an array of Violations
@@ -102,6 +104,8 @@ export declare class MyRule implements Rule {}
 
 3. Add the rule to a policy in `lib/policy/`.
 
+Some rules operate on non-artifact subjects. For example, `HasDebtRule` takes `(debt, config)` rather than `(artifact)`. These rules still implement the `Rule` interface (`get violations` returning `Violation[]`).
+
 ### Adding a new policy
 
 1. Create `lib/policy/my-condition.policy.js`:
@@ -134,6 +138,15 @@ export declare class MyCondition implements Policy {}
 ```
 
 3. Register it in `lib/codebase.js`.
+
+For codebase-level policies, implement `Policy<Codebase>` instead:
+
+```typescript
+import { Policy } from './types';
+import { Codebase } from '../codebase';
+
+export declare class MyGlobalCheck implements Policy<Codebase> {}
+```
 
 ## Testing
 
