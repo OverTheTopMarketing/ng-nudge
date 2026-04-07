@@ -1,9 +1,14 @@
 {
   "name": "@overthetopmarketing/ng-nudge",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A linter for Angular applications that checks relationships between files",
   "type": "module",
   "main": "./lib/codebase.js",
+  "exports": {
+    ".": "./lib/codebase.js",
+    "./artifacts": "./lib/artifact/index.js",
+    "./rules": "./lib/rule/index.js"
+  },
   "bin": {
     "ng-nudge": "./bin/ng-nudge"
   },
